@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CulTKurIA Pro 3.0 | Ecosistema Total</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --tk-blue: #1a4a9a;
+            --tk-orange: #ea5b0c;
+            --bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * { margin:0; padding:0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Presentation Container */
+        #slides-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s ease;
+            transform: translateY(100%);
+            z-index: 10;
+            padding: 2rem;
+            background: white;
+            overflow: hidden; /* Prevent body overflow, inner containers handle it */
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .slide.prev { transform: translateY(-100%); }
+
+        /* Main Content Wrapper for Stability */
+        .content-wrap {
+            width: 100%;
+            max-width: 1400px;
+            max-height: 90vh;
+            margin: auto;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            position: fixed; bottom: 2rem; right: 2rem;
+            display: flex; gap: 1rem; z-index: 1000;
+        }
+        
+        .btn-nav {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: white; border: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            color: var(--text-main);
+        }
+        .btn-nav:hover { background: #f8fafc; border-color: var(--tk-blue); color: var(--tk-blue); transform: scale(1.1); }
+
+        .progress-bar {
+            position: fixed; bottom: 0; left: 0; height: 4px;
+            background: var(--tk-blue); width: 0%; transition: width 0.3s ease;
+            z-index: 1001;
+        }
+
+        /* MODAL SYSTEM 3.0 */
+        #modal-root {
+            position: fixed; inset: 0;
+            z-index: 9999;
+            display: none;
+            justify-content: center; align-items: center;
+        }
+        
+        #modal-root.active { display: flex; }
+
+        #modal-overlay {
+            position: absolute; inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            -webkit-backdrop-filter: blur(12px); 
+            backdrop-filter: blur(12px);
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+
+        #modal-window {
+            position: relative;
+            background: white;
+            width: 90%; max-width: 1200px; height: 85vh;
+            border-radius: 40px;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.2);
+            transform: translateY(40px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #modal-root.visible #modal-overlay { opacity: 1; }
+        #modal-root.visible #modal-window { transform: translateY(0); opacity: 1; }
+
+        .modal-body {
+            padding: 4.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Staggered Content Animation */
+        .stagger-in > * { opacity: 0; transform: translateY(30px); transition: 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+        #modal-root.visible .stagger-in > * { opacity: 1; transform: translateY(0); }
+        
+        /* UI Components */
+        .card-pro {
+            background: #fdfdfe; border: 1px solid #f1f5f9;
+            border-radius: 32px; padding: 2.5rem; transition: 0.4s ease;
+            position: relative;
+        }
+        .card-pro:hover { border-color: var(--tk-blue); background: #ffffff; transform: translateY(-8px); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08); }
+
+        .badge {
+            padding: 0.6rem 1.4rem; border-radius: 100px; font-size: 0.7rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .text-gradient { 
+            background: linear-gradient(90deg, var(--tk-blue), var(--tk-orange)); 
+            -webkit-background-clip: text; 
+            background-clip: text;
+            -webkit-text-fill-color: transparent; 
+        }
+
+        .btn-premium {
+            padding: 1.25rem 2.5rem; border-radius: 99px; font-weight: 700;
+            transition: 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            cursor: pointer; border: none;
+        }
+        .btn-premium:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+
+        #modal-sources { display: none; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="slides-container">
+        <!-- Slide 1: Welcome -->
+        <section class="slide active" id="s1">
+            <div class="content-wrap">
+                <div class="absolute top-12 left-12">
+                    <img src="https://cdn.prod.website-files.com/654da22ff443499d9c20e176/654db1f71d09b891fc92dedd_Logo%20color.svg" alt="Tecnikids" class="h-10">
+                </div>
+                <div class="text-center w-full max-w-5xl">
+                    <span class="badge bg-blue-50 text-blue-600 mb-8 inline-block">CulTKurIA Pro 3.0 | Ecosystem Masterclass</span>
+                    <h1 class="text-6xl lg:text-9xl font-black text-blue-950 tracking-tighter leading-[0.85] mb-12">
+                        Soberanía <br><span class="text-gradient">Agéntica Total</span>
+                    </h1>
+                    <p class="text-xl lg:text-3xl text-slate-400 font-light mb-16 leading-relaxed max-w-4xl mx-auto">
+                        Del prototipado rápido a la infraestructura privada: <br>
+                        <strong>Google Antigravity</strong> como el corazón del docente constructor.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-6">
+                        <button onclick="nextSlide()" class="btn-premium bg-blue-600 text-white shadow-xl shadow-blue-200" title="Explorar">
+                            Iniciar Inmersión
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                        <button onclick="openModal('master')" class="btn-premium border-2 border-slate-200 text-slate-600 bg-white" title="Propuesta">
+                            Estrategia CulTKurIA
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: Value Chain -->
+        <section class="slide" id="s2">
+            <div class="content-wrap">
+                <div class="text-center mb-16">
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-4">Cadena de Valor Agéntica</h2>
+                    <p class="text-slate-400">Navega por las dimensiones clave de la transformación escolar.</p>
+                </div>
+                <div class="bg-slate-50 rounded-[64px] p-12 lg:p-20 border border-slate-100 flex items-center justify-center w-full overflow-hidden">
+                    <svg viewBox="0 0 1000 400" class="w-full h-auto max-h-[350px]">
+                        <defs>
+                            <linearGradient id="pGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#1a4a9a" />
+                                <stop offset="100%" stop-color="#ea5b0c" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M100 200 C 300 200, 400 100, 500 200 S 700 300, 900 200" stroke="url(#pGrad)" stroke-width="4" fill="none" class="opacity-20" stroke-dasharray="10 10"/>
+                        
+                        <g class="cursor-pointer" onclick="openModal('liderazgo')">
+                            <circle cx="150" cy="200" r="55" fill="white" stroke="#1a4a9a" stroke-width="3"/>
+                            <text x="150" y="285" text-anchor="middle" class="text-[12px] font-black fill-slate-400 uppercase tracking-widest">Leadership</text>
+                            <text x="150" y="205" text-anchor="middle" class="text-sm font-black fill-blue-900">GOBERNANZA</text>
+                        </g>
+
+                        <g class="cursor-pointer" onclick="openModal('bridge')">
+                             <rect x="400" y="140" width="200" height="120" rx="40" fill="#1a4a9a" class="hover:fill-blue-800 transition-colors"/>
+                             <text x="500" y="195" text-anchor="middle" class="text-base font-black fill-white">EL PUENTE</text>
+                             <text x="500" y="220" text-anchor="middle" class="text-[10px] fill-blue-200 uppercase tracking-widest font-black">Idea to Tool</text>
+                        </g>
+
+                        <g class="cursor-pointer" onclick="openModal('soberania')">
+                            <circle cx="850" cy="200" r="55" fill="white" stroke="#ea5b0c" stroke-width="3"/>
+                            <text x="850" y="285" text-anchor="middle" class="text-[12px] font-black fill-slate-400 uppercase tracking-widest">Sovereignty</text>
+                            <text x="850" y="205" text-anchor="middle" class="text-sm font-black fill-orange-600">SISTEMA VPS</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Level 1 -->
+        <section class="slide" id="s3">
+            <div class="content-wrap grid lg:grid-cols-2 gap-12 lg:gap-20">
+                <div class="flex flex-col justify-center">
+                    <span class="badge bg-blue-50 text-blue-600 mb-6 w-max">Nivel 01 / Prototipado</span>
+                    <h2 class="text-5xl lg:text-7xl font-black text-blue-950 leading-tight mb-8 tracking-tighter">Vibe Coding & AI Design</h2>
+                    <p class="text-xl text-slate-500 font-light mb-10 leading-relaxed">
+                        Transformando el lenguaje natural en aplicaciones interactivas. El primer paso para que el docente se convierta en un <strong>creador de soluciones situadas</strong>.
+                    </p>
+                    <button onclick="openModal('level1')" class="btn-premium bg-slate-900 text-white w-max px-12" title="Detalles Nivel 1">
+                        Explorar Nivel 1
+                    </button>
+                </div>
+                <div class="bg-blue-950 rounded-[48px] p-16 flex flex-col justify-center text-center text-white relative overflow-hidden">
+                    <div class="text-7xl mb-6">🥑</div>
+                    <h4 class="text-3xl font-black mb-4 tracking-tighter">Gemini Canvas</h4>
+                    <p class="text-blue-200 text-sm max-w-xs mx-auto">La forja de prototipos donde las ideas cobran vida visual en segundos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Level 2 (NEW) -->
+        <section class="slide" id="s4">
+            <div class="content-wrap grid lg:grid-cols-2 gap-12 lg:gap-20">
+                 <div class="bg-slate-900 rounded-[48px] p-16 flex flex-col justify-center text-white relative overflow-hidden order-last lg:order-first shadow-2xl">
+                    <div class="text-7xl mb-6">🔌</div>
+                    <h4 class="text-3xl font-black mb-4 tracking-tighter">APIs & GitHub</h4>
+                    <p class="text-slate-400 text-sm max-w-xs mx-auto">Escalando de un solo archivo a arquitecturas de código versionadas y conectadas.</p>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <span class="badge bg-orange-50 text-orange-600 mb-6 w-max">Nivel 02 / Estructura</span>
+                    <h2 class="text-5xl lg:text-7xl font-black text-blue-950 leading-tight mb-8 tracking-tighter">Arquitectura & Cloud Connect</h2>
+                    <p class="text-xl text-slate-500 font-light mb-10 leading-relaxed">
+                        Domina el cerebro de la IA. Aprende a gestionar <strong>API Keys</strong>, instrucciones de sistema y control de versiones institucional.
+                    </p>
+                    <button onclick="openModal('level2')" class="btn-premium bg-blue-600 text-white w-max px-12" title="Detalles Nivel 2">
+                        Explorar Nivel 2
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Level 3 -->
+        <section class="slide" id="s5">
+            <div class="content-wrap grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+                <div class="relative w-full aspect-square bg-slate-950 rounded-[64px] p-12 flex flex-col justify-end shadow-2xl overflow-hidden border border-slate-800">
+                    <div class="absolute -top-10 -right-10 w-64 h-64 bg-blue-600 rounded-full blur-[100px] opacity-30"></div>
+                    <div class="w-20 h-20 bg-blue-600 rounded-[30px] mb-10 flex items-center justify-center text-white text-3xl font-black">G</div>
+                    <h3 class="text-5xl xl:text-7xl font-black text-white mb-4 tracking-tighter leading-none">Google <br>Antigravity</h3>
+                    <p class="text-blue-400 font-extrabold uppercase tracking-[6px] text-xs">The Ultimate Agentic IDE</p>
+                </div>
+                <div>
+                     <span class="badge bg-blue-950 text-white mb-6">Nivel 03 / Soberanía</span>
+                     <h2 class="text-5xl lg:text-7xl font-black text-blue-950 leading-[0.9] mb-8 tracking-tight italic">Creadores del Ecosistema Soberano</h2>
+                     <p class="text-xl text-slate-500 leading-relaxed mb-10 font-light">
+                        Orquestamos software multi-archivo profesional mediante agentes pro. El colegio deja de ser un consumidor para ser un **dueño de infraestructura**.
+                     </p>
+                     <button onclick="openModal('level3')" class="btn-premium bg-slate-900 text-white px-12" title="Protocolo">
+                        Protocolo Antigravity
+                     </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6: Bootcamp -->
+        <section class="slide" id="s6">
+             <div class="content-wrap text-center w-full max-w-6xl">
+                <div class="flex flex-col items-center mb-16">
+                     <span class="badge bg-orange-100 text-orange-600 mb-8">Experiencia de Inmersión</span>
+                     <h2 class="text-6xl md:text-9xl font-black text-blue-950 tracking-tighter uppercase leading-none mb-6">{Call: Makers}</h2>
+                     <p class="text-2xl text-slate-400 font-light max-w-3xl">Un hackathon pedagógico diseñado para materializar la madurez institucional de CulTKurIA.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6 mb-16">
+                    <div class="card-pro p-8 border-orange-100 bg-orange-50/10 cursor-pointer group" onclick="openModal('bootcamp-d1')">
+                        <div class="mb-6"><span class="badge bg-orange-600 text-white">Día 01</span></div>
+                        <h4 class="text-2xl font-black text-blue-950 mb-3">The Spark</h4>
+                        <p class="text-slate-500 text-sm mb-6">De la idea al prototipo visual.</p>
+                        <span class="text-orange-600 font-bold uppercase text-[10px] tracking-widest group-hover:underline">Agenda →</span>
+                    </div>
+                    <div class="card-pro p-8 border-blue-100 bg-blue-50/10 cursor-pointer group" onclick="openModal('bootcamp-d2')">
+                        <div class="mb-6"><span class="badge bg-blue-900 text-white">Día 02</span></div>
+                        <h4 class="text-2xl font-black text-blue-950 mb-3">The Forge</h4>
+                        <p class="text-slate-500 text-sm mb-6">De la app al servidor privado.</p>
+                        <span class="text-blue-950 font-bold uppercase text-[10px] tracking-widest group-hover:underline">Agenda →</span>
+                    </div>
+                    <div class="card-pro p-8 border-slate-200 bg-slate-50 cursor-pointer group" onclick="openModal('bootcamp-why')">
+                        <div class="mb-6"><span class="badge bg-slate-900 text-white">Why?</span></div>
+                        <h4 class="text-2xl font-black text-blue-950 mb-3">Justificación</h4>
+                        <p class="text-slate-500 text-sm mb-6">El impacto estratégico real.</p>
+                        <span class="text-slate-900 font-bold uppercase text-[10px] tracking-widest group-hover:underline">Estrategia →</span>
+                    </div>
+                </div>
+             </div>
+        </section>
+    </div>
+
+    <!-- UI Overlays -->
+    <div class="controls">
+        <button class="btn-nav" id="prevBtn" onclick="prevSlide()" aria-label="Atras" title="Anterior">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="btn-nav" id="nextBtn" onclick="nextSlide()" aria-label="Siguiente" title="Siguiente">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- MODAL ENGINE 3.0 -->
+    <div id="modal-root">
+        <div id="modal-overlay" onclick="closeModal()"></div>
+        <div id="modal-window">
+             <div class="flex justify-end p-8">
+                 <button onclick="closeModal()" class="w-14 h-14 rounded-full bg-slate-50 text-slate-400 hover:bg-slate-100 transition-all font-black" aria-label="Cerrar" title="Cerrar">×</button>
+             </div>
+             <div class="modal-body" id="modal-target"></div>
+        </div>
+    </div>
+
+    <!-- DATA SOURCES -->
+    <div id="modal-sources">
+        <div id="m-master">
+            <div class="stagger-in">
+                <span class="badge bg-blue-600 text-white mb-6">Estrategia Oficial</span>
+                <h2 class="text-5xl font-black text-blue-950 mb-10 leading-tight">Modelo CulTKurIA 2026</h2>
+                <div class="grid lg:grid-cols-2 gap-12 text-slate-600">
+                    <div class="space-y-6">
+                        <p class="text-xl font-light leading-relaxed">Un marco diseñado para que los colegios integren la IA de forma estratégica, moviendo la educación al <strong>Juego del Aprendizaje</strong>.</p>
+                        <div class="p-8 bg-blue-50 rounded-[40px] border border-blue-100 text-sm">
+                            <h4 class="font-bold text-blue-900 uppercase mb-4 text-[10px] tracking-widest">IA Centrada en Humanos:</h4>
+                            <p>La tecnología amplifica la intención pedagógica, asegurando que el docente sea siempre el arquitecto del proceso.</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="p-6 bg-slate-50 rounded-3xl flex gap-4"><span class="font-black text-blue-600">01</span><span><strong>Liderazgo</strong>: Visión y políticas éticas.</span></li>
+                        <li class="p-6 bg-slate-50 rounded-3xl flex gap-4"><span class="font-black text-blue-600">02</span><span><strong>Cultura</strong>: Manifiesto y apropiación docente.</span></li>
+                        <li class="p-6 bg-slate-50 rounded-3xl flex gap-4"><span class="font-black text-blue-600">03</span><span><strong>Soberanía</strong>: Propiedad y custodia de datos.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-liderazgo">
+            <div class="stagger-in text-center max-w-3xl mx-auto">
+                <h2 class="text-5xl font-black text-blue-950 mb-8">Gobernanza Institucional</h2>
+                <p class="text-xl text-slate-500 font-light mb-12">La implementación técnica no tiene sentido sin una brújula administrativa y ética clara.</p>
+                <div class="grid gap-6">
+                    <div class="p-8 bg-slate-50 rounded-[40px] border border-slate-100 flex items-center justify-between">
+                         <h5 class="font-black text-blue-900 uppercase text-xs tracking-widest text-left">Comité de Ética IA</h5>
+                         <span class="text-slate-400 font-bold">Instalado</span>
+                    </div>
+                    <div class="p-8 bg-slate-50 rounded-[40px] border border-slate-100 flex items-center justify-between">
+                         <h5 class="font-black text-blue-900 uppercase text-xs tracking-widest text-left">Manifiesto de Uso</h5>
+                         <span class="text-slate-400 font-bold">Definido</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-bridge">
+            <div class="stagger-in text-center">
+                <h2 class="text-5xl font-black text-blue-950 mb-10 tracking-tighter uppercase leading-none">Idea to Tool: <br><span class="text-orange-600">El Corazón Metodológico</span></h2>
+                <div class="p-12 bg-orange-50/20 rounded-[60px] border border-orange-100 text-left mb-10">
+                    <p class="text-2xl text-orange-950 font-bold mb-6 italic leading-relaxed">"Del Diálogo a la App situadas."</p>
+                    <p class="text-slate-600 text-lg">Este taller es el catalizador que permite que el docente deje de ser espectador para ser <strong>Diseñador de Experiencias</strong>. Aquí se valida que la tecnología responda a una necesidad real del centro.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-level1">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-10 tracking-tight uppercase leading-none">Nivel 1: Vibe Coding Mastery</h2>
+                <div class="grid lg:grid-cols-2 gap-12 text-slate-600">
+                    <div class="space-y-6">
+                        <p class="text-lg leading-relaxed font-light">En este nivel, el docente aprende a <strong>dialogar con la máquina</strong> no como usuario, sino como co-creador.</p>
+                        <div class="grid gap-4">
+                            <div class="p-6 bg-blue-50 rounded-3xl border border-blue-100"><h5 class="font-bold mb-1">NotebookLM</h5><p class="text-xs">Curaduría documental institucional rigurosa.</p></div>
+                            <div class="p-6 bg-blue-50 rounded-3xl border border-blue-100"><h5 class="font-bold mb-1">Gemini Canvas</h5><p class="text-xs">Transformación de conceptos en prototipos visuales.</p></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center p-12 bg-blue-950 text-white rounded-[50px]">
+                        <div class="text-center">
+                            <h4 class="text-4xl font-black mb-4 tracking-tighter leading-none">4 Horas</h4>
+                            <p class="text-blue-200 uppercase text-[10px] tracking-widest font-bold">Tiempo record para tu primera app funcional.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-level2">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-10 tracking-tight uppercase leading-none">Nivel 2: Estructura & Cloud Connect</h2>
+                <div class="grid lg:grid-cols-2 gap-12 text-slate-600">
+                    <div class="space-y-8">
+                        <p class="text-lg leading-relaxed font-light">Escalamos del prototipado a la **arquitectura de software**. El enfoque está en el control, la escalabilidad y la conexión técnica.</p>
+                        <div class="grid gap-4 text-sm font-bold">
+                            <div class="flex items-center gap-4 p-4 border-l-4 border-orange-500 bg-slate-50"><span>Anatomía del Código (HTML/CSS/JS)</span></div>
+                            <div class="flex items-center gap-4 p-4 border-l-4 border-orange-500 bg-slate-50"><span>Configuración de APIs & AI Studio</span></div>
+                            <div class="flex items-center gap-4 p-4 border-l-4 border-orange-500 bg-slate-50"><span>Control de Versiones con GitHub</span></div>
+                            <div class="flex items-center gap-4 p-4 border-l-4 border-orange-500 bg-slate-50"><span>Despliegue Profesional en la Nube</span></div>
+                        </div>
+                    </div>
+                    <div class="p-10 border border-slate-100 bg-slate-50 rounded-[48px] flex flex-col justify-center">
+                         <h4 class="font-black text-blue-900 mb-4 text-xs uppercase tracking-widest">Perfil de Salida:</h4>
+                         <p class="text-xl font-bold italic">Desarrollador Junior Educativo capaz de gestionar repositorios y APIs institucionales.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-level3">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-10 tracking-tight uppercase leading-none">Nivel 3: El Protocolo Antigravity</h2>
+                <div class="p-12 bg-slate-950 text-white rounded-[60px] mb-12 relative overflow-hidden shadow-2xl">
+                     <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-blue-600 rounded-full blur-[140px] opacity-20"></div>
+                     <p class="text-3xl font-light leading-snug">El dominio supremo del desarrollo agéntico. <strong>Antigravity</strong> como motor de construcción multi-archivo para sistemas escolares complejos.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                     <div class="card-pro p-10"><h5 class="font-bold text-blue-900 mb-2 uppercase text-[10px] tracking-widest">Soberanía VPS</h5><p class="text-sm text-slate-500 leading-relaxed">Instalación y gestión de servidores privados institucionales (EasyPanel) donde reside el ecosistema.</p></div>
+                     <div class="card-pro p-10"><h5 class="font-bold text-blue-900 mb-2 uppercase text-[10px] tracking-widest">Custodia de Datos</h5><p class="text-sm text-slate-500 leading-relaxed">Garantía de que cada bit de información sensitiva permanece bajo control del centro educativo.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-bootcamp-d1">
+            <div class="stagger-in">
+                 <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase leading-tight">Día 1: The Creative Spark</h2>
+                 <p class="text-xl text-slate-500 font-light mb-10">Ideación asistida y prototipado visual. Grabación de Demo al estilo <strong>{Call: Makers}</strong>.</p>
+                 <div class="grid grid-cols-2 gap-6 text-sm">
+                    <div class="p-8 bg-slate-50 rounded-3xl"><h5 class="font-bold mb-2">Mañana:</h5><p>NotebookLM mastery & curaduría de la cultura escolar.</p></div>
+                    <div class="p-8 bg-slate-50 rounded-3xl"><h5 class="font-bold mb-2">Tarde:</h5><p>Vibe Coding Build-out: Tu primera app lista para demo.</p></div>
+                 </div>
+            </div>
+        </div>
+
+        <div id="m-bootcamp-d2">
+            <div class="stagger-in">
+                 <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase leading-tight">Día 2: The Agentic Forge</h2>
+                 <p class="text-xl text-slate-500 font-light mb-10">Refinamiento técnico avanzado y despliegue en infraestructura soberana privada.</p>
+                 <div class="grid grid-cols-2 gap-6 text-sm">
+                    <div class="p-8 bg-blue-950 text-white rounded-3xl"><h5 class="font-bold mb-2">Mañana:</h5><p>Orquestación multi-agente con Antigravity IDE.</p></div>
+                    <div class="p-8 bg-blue-950 text-white rounded-3xl"><h5 class="font-bold mb-2">Tarde:</h5><p>Cloud Hand-off & Presentación de la App Soberana.</p></div>
+                 </div>
+            </div>
+        </div>
+
+        <div id="m-bootcamp-why">
+            <div class="stagger-in max-w-4xl mx-auto">
+                 <h2 class="text-5xl font-black text-blue-950 mb-10 tracking-tight uppercase leading-none">Justificación Estratégica</h2>
+                 <div class="space-y-8 text-xl text-slate-600 font-light leading-relaxed">
+                    <p>El Bootcamp <strong>{Call: Makers}</strong> no es un solo curso; es el <strong>motor de madurez institucional</strong> de CulTKurIA. Su existencia se justifica en tres ejes:</p>
+                    <div class="grid gap-6">
+                        <div class="p-10 card-pro border-l-8 border-tk-orange bg-orange-50/5">
+                            <h4 class="font-black text-blue-900 mb-3 text-lg tracking-tighter">1. De la Teoría a la Soberanía Real</h4>
+                            <p class="text-base text-slate-500 leading-relaxed">Mientras que la mayoría de los cursos se quedan en "hablar de IA", el Bootcamp garantiza que al final de la jornada la institución posee <strong>activos digitales productivos</strong> y el equipo sabe dónde residen y cómo controlarlos.</p>
+                        </div>
+                        <div class="p-10 card-pro border-l-8 border-tk-blue bg-blue-50/5">
+                            <h4 class="font-black text-blue-900 mb-3 text-lg tracking-tighter">2. Alquimia Sociotécnica</h4>
+                            <p class="text-base text-slate-500 leading-relaxed">Fomenta la optimización conjunta entre el talento pedagógico del docente y la capacidad constructiva de la IA, alineando el centro con las demandas de la **Era Agéntica**.</p>
+                        </div>
+                        <div class="p-10 card-pro border-l-8 border-slate-900 bg-slate-50">
+                            <h4 class="font-black text-blue-900 mb-3 text-lg tracking-tighter">3. Visibilidad & Cultura Maker</h4>
+                            <p class="text-base text-slate-500 leading-relaxed">Bajo la marca de **{Call: Makers}**, se crea una épica de construcción institucional que motiva al equipo y posiciona al colegio como un referente tecnológico soberano.</p>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const progressBar = document.getElementById('progressBar');
+            const modalRoot = document.getElementById('modal-root');
+            const modalTarget = document.getElementById('modal-target');
+            let isAnimating = false;
+
+            window.updateProgress = function() {
+                const p = ((currentSlide + 1) / slides.length) * 100;
+                if(progressBar) progressBar.style.width = p + '%';
+            }
+
+            window.goToSlide = function(index) {
+                if(isAnimating || index < 0 || index >= slides.length) return;
+                isAnimating = true;
+
+                slides.forEach((s, i) => {
+                    s.classList.remove('active', 'prev');
+                    if(i === currentSlide) s.classList.add('prev');
+                    if(i === index) s.classList.add('active');
+                });
+
+                currentSlide = index;
+                window.updateProgress();
+                setTimeout(() => { isAnimating = false; }, 850);
+            }
+
+            window.nextSlide = function() { window.goToSlide(currentSlide + 1); }
+            window.prevSlide = function() { window.goToSlide(currentSlide - 1); }
+
+            window.openModal = function(id) {
+                const source = document.getElementById(`m-${id}`);
+                if(!source) { console.error("Source missing:", id); return; }
+                
+                modalTarget.innerHTML = source.innerHTML;
+                modalRoot.style.display = 'flex';
+                setTimeout(() => {
+                    modalRoot.classList.add('active');
+                    modalRoot.classList.add('visible');
+                }, 10);
+                document.body.style.overflow = 'hidden';
+            }
+
+            window.closeModal = function() {
+                modalRoot.classList.remove('visible');
+                setTimeout(() => {
+                    modalRoot.classList.remove('active');
+                    modalRoot.style.display = 'none';
+                    modalTarget.innerHTML = "";
+                    document.body.style.overflow = 'auto';
+                }, 500);
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if(modalRoot.classList.contains('active')) {
+                    if(e.key === 'Escape') window.closeModal();
+                    return;
+                }
+                if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') window.nextSlide();
+                if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') window.prevSlide();
+            });
+
+            let wheelT;
+            window.addEventListener('wheel', (e) => {
+                if(modalRoot.classList.contains('active') || wheelT) return;
+                if(Math.abs(e.deltaY) < 40) return;
+                if(e.deltaY > 0) window.nextSlide();
+                else window.prevSlide();
+                wheelT = setTimeout(() => { wheelT = null; }, 1300);
+            }, { passive: true });
+
+            window.updateProgress();
+        });
+    </script>
+</body>
+</html>

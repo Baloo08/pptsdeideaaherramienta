@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CulTKurIA | Nivel 2: Estructura, APIs & Cloud Deep-Dive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --tk-blue: #1a4a9a; --tk-orange: #ea5b0c; --bg: #ffffff; --text-main: #0f172a; }
+        * { margin:0; padding:0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text-main); overflow: hidden; height: 100vh; }
+        #slides-container { height: 100vh; width: 100vw; position: relative; overflow: hidden; }
+        .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s ease; transform: translateY(100%); z-index: 10; padding: 2rem; background: white; }
+        .slide.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .slide.prev { transform: translateY(-100%); }
+        .content-wrap { width: 100%; max-width: 1400px; max-height: 90vh; margin: auto; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .controls { position: fixed; bottom: 2rem; right: 2rem; display: flex; gap: 1rem; z-index: 1000; }
+        .btn-nav { width: 50px; height: 50px; border-radius: 50%; background: white; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .btn-nav:hover { transform: scale(1.1); border-color: var(--tk-blue); color: var(--tk-blue); }
+        .progress-bar { position: fixed; bottom: 0; left: 0; height: 4px; background: var(--tk-blue); width: 0%; transition: width 0.3s ease; z-index: 1001; }
+        #modal-root { position: fixed; inset: 0; z-index: 9999; display: none; justify-content: center; align-items: center; }
+        #modal-root.active { display: flex; }
+        #modal-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(12px); opacity: 0; transition: 0.4s; }
+        #modal-window { position: relative; background: white; width: 90%; max-width: 1100px; height: 85vh; border-radius: 40px; transform: translateY(40px); opacity: 0; transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); overflow: hidden; display: flex; flex-direction: column; }
+        #modal-root.visible #modal-overlay { opacity: 1; }
+        #modal-root.visible #modal-window { transform: translateY(0); opacity: 1; }
+        .modal-body { padding: 4.5rem; overflow-y: auto; flex: 1; }
+        .stagger-in > * { opacity: 0; transform: translateY(20px); transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+        #modal-root.visible .stagger-in > * { opacity: 1; transform: translateY(0); }
+        .badge { padding: 0.6rem 1.4rem; border-radius: 100px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; }
+        .text-gradient { background: linear-gradient(90deg, var(--tk-blue), var(--tk-orange)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-pro { background: #fdfdfe; border: 1px solid #f1f5f9; border-radius: 32px; padding: 2rem; transition: 0.4s ease; }
+        .card-pro:hover { transform: translateY(-5px); border-color: var(--tk-orange); }
+        #modal-sources { display: none; }
+    </style>
+</head>
+<body>
+    <div id="slides-container">
+        <!-- Slide 1 -->
+        <section class="slide active">
+            <div class="content-wrap text-center">
+                <span class="badge bg-orange-50 text-orange-600 mb-8 inline-block">Nivel 2: Gobernanza & Arquitectura</span>
+                <h1 class="text-6xl lg:text-9xl font-black text-blue-950 tracking-tighter leading-[0.85] mb-12">
+                    Estructura <br><span class="text-gradient">& Cloud APIs</span>
+                </h1>
+                <p class="text-xl lg:text-3xl text-slate-400 font-light max-w-4xl mx-auto mb-16 shadow-sm">
+                    Escalando de prototipos volátiles a <strong>herramientas institucionales robustas</strong> mediante gobernanza técnica.
+                </p>
+                <div class="flex gap-6">
+                    <button onclick="nextSlide()" class="bg-blue-600 text-white px-12 py-5 rounded-full font-bold shadow-xl shadow-blue-200 hover:scale-105 transition-transform">
+                        Iniciar Módulo
+                    </button>
+                    <button onclick="openModal('gobernanza')" class="border-2 border-slate-200 text-slate-600 px-12 py-5 rounded-full font-bold hover:bg-slate-50 transition-colors">
+                        ¿Qué es Gobernanza?
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: El Ciclo de Escalamiento (Graphic) -->
+        <section class="slide">
+            <div class="content-wrap w-full">
+                <div class="text-center mb-16">
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-4">Del Vibe Coding a la Estructura</h2>
+                    <p class="text-slate-400">Cómo CulTKurIA asegura que el software docente perdure en el tiempo.</p>
+                </div>
+                <div class="bg-blue-50/30 rounded-[64px] p-16 w-full max-w-5xl border border-blue-100 relative">
+                     <svg viewBox="0 0 800 300" class="w-full">
+                        <!-- Left Box: Nivel 1 -->
+                        <rect x="50" y="50" width="200" height="200" rx="30" fill="white" stroke="#e2e8f0" />
+                        <text x="150" y="110" text-anchor="middle" class="text-sm font-black fill-blue-950">NIVEL 1</text>
+                        <text x="150" y="140" text-anchor="middle" class="text-xs fill-slate-400 uppercase tracking-widest">Vibe Coding</text>
+                        <text x="150" y="180" text-anchor="middle" class="text-[10px] fill-blue-600 font-bold">Un solo archivo (.html)</text>
+
+                        <!-- Arrow -->
+                        <path d="M 280 150 L 370 150" stroke="#ea5b0c" stroke-width="4" stroke-dasharray="8 4" marker-end="url(#arrow-orange)" />
+                        
+                        <!-- Right Box: Nivel 2 -->
+                        <rect x="400" y="50" width="350" height="200" rx="30" fill="#1a4a9a" />
+                        <text x="575" y="100" text-anchor="middle" class="text-sm font-black fill-white">NIVEL 2: ARQUITECTURA</text>
+                        <g transform="translate(430, 130)">
+                            <text class="text-[10px] fill-blue-200 font-bold" y="0">📁 Carpeta de Proyecto</text>
+                            <text class="text-[10px] fill-blue-200 font-bold" y="25">🔑 API Management (Secrets)</text>
+                            <text class="text-[10px] fill-blue-200 font-bold" y="50">🐙 Versionado en GitHub</text>
+                            <text class="text-[10px] fill-blue-200 font-bold" y="75">☁️ Despliegue en Cloud (Vercel)</text>
+                        </g>
+
+                        <defs>
+                            <marker id="arrow-orange" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ea5b0c" />
+                            </marker>
+                        </defs>
+                     </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: Google AI Studio & Seguridad -->
+        <section class="slide">
+            <div class="content-wrap grid lg:grid-cols-2 gap-20 items-center">
+                <div>
+                    <span class="badge bg-orange-50 text-orange-600 mb-6 inline-block">Cerebro Seguro</span>
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-8 leading-none">Gobernanza de APIs & AI Studio</h2>
+                    <p class="text-xl text-slate-500 font-light leading-relaxed mb-10">
+                        En el Nivel 2, aprendemos que la "Inteligencia" no puede estar expuesta. Usamos <strong>Google AI Studio</strong> para centralizar el control y <strong>Vercel Env Vars</strong> para proteger nuestras credenciales institucionales.
+                    </p>
+                    <div class="p-8 bg-slate-50 border border-slate-200 rounded-3xl">
+                        <h4 class="font-black text-blue-900 mb-2">Regla de Oro:</h4>
+                        <p class="text-sm text-slate-600 italic">"Las llaves de la inteligencia institucional jamás deben viajar en el código plano."</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="card-pro flex items-center gap-6">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center text-white text-2xl font-black">S</div>
+                        <div>
+                            <h5 class="font-bold text-blue-950">System Instructions</h5>
+                            <p class="text-sm text-slate-400">Marcos éticos inamovibles para la IA.</p>
+                        </div>
+                    </div>
+                    <div class="card-pro flex items-center gap-6">
+                        <div class="w-16 h-16 rounded-2xl bg-orange-500 flex items-center justify-center text-white text-2xl font-black">K</div>
+                        <div>
+                            <h5 class="font-bold text-blue-950">API Key Scoping</h5>
+                            <p class="text-sm text-slate-400">Límites de uso y cuotas institucionales.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: GitHub y Propietariedad -->
+        <section class="slide">
+            <div class="content-wrap text-center">
+                <h2 class="text-6xl font-black text-blue-950 tracking-tighter mb-12">GitHub: El Corazón de la Versión Oficial</h2>
+                <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                    <div class="card-pro p-10">
+                        <h4 class="text-3xl font-black text-blue-900 mb-4">Respaldo</h4>
+                        <p class="text-slate-500">Nada se pierde. Cada cambio es un paso en la historia institucional.</p>
+                    </div>
+                    <div class="card-pro p-10 border-orange-200 bg-orange-50/10">
+                        <h4 class="text-3xl font-black text-orange-600 mb-4">Propiedad</h4>
+                        <p class="text-slate-500">El docente crea, el colegio custodia. La soberanía empieza en el repositorio.</p>
+                    </div>
+                    <div class="card-pro p-10">
+                        <h4 class="text-3xl font-black text-blue-900 mb-4">Mejora</h4>
+                        <p class="text-slate-500">Un docente puede bifurcar (Fork) la herramienta de otro para adaptarla a su aula.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Momentos del Nivel 2 -->
+        <section class="slide">
+            <div class="content-wrap">
+                <h2 class="text-4xl font-black text-blue-950 mb-12 uppercase tracking-tighter">Cronograma de la Construcción</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                    <div class="card-pro bg-slate-50 cursor-pointer group" onclick="openModal('n2m1')">
+                        <span class="text-xs font-black text-blue-600 block mb-4">25 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Anatomía</h4>
+                        <p class="text-slate-500 text-sm mb-6">Apertura del código. HTML/CSS/JS por separado.</p>
+                        <span class="text-[10px] font-black uppercase text-blue-600 group-hover:underline">Detalles Técnicos →</span>
+                    </div>
+                    <div class="card-pro bg-orange-50/20 cursor-pointer group" onclick="openModal('n2m2')">
+                        <span class="text-xs font-black text-orange-600 block mb-4">25 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Cerebro</h4>
+                        <p class="text-slate-500 text-sm mb-6">Configuración Pro en Google AI Studio.</p>
+                        <span class="text-[10px] font-black uppercase text-orange-600 group-hover:underline">Detalles Técnicos →</span>
+                    </div>
+                    <div class="card-pro bg-slate-50 cursor-pointer group" onclick="openModal('n2m3')">
+                        <span class="text-xs font-black text-blue-600 block mb-4">25 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Versión</h4>
+                        <p class="text-slate-500 text-sm mb-6">Despliegue GitHub y Git Flow Básico.</p>
+                        <span class="text-[10px] font-black uppercase text-blue-600 group-hover:underline">Detalles Técnicos →</span>
+                    </div>
+                    <div class="card-pro bg-orange-50/20 cursor-pointer group" onclick="openModal('n2m4')">
+                        <span class="text-xs font-black text-orange-600 block mb-4">45 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Despegue</h4>
+                        <p class="text-slate-500 text-sm mb-6">Publicación Serverless estable con Vercel.</p>
+                        <span class="text-[10px] font-black uppercase text-orange-600 group-hover:underline">Detalles Técnicos →</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="controls">
+        <button class="btn-nav" onclick="prevSlide()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="btn-nav" onclick="nextSlide()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Modal Engine -->
+    <div id="modal-root">
+        <div id="modal-overlay" onclick="closeModal()"></div>
+        <div id="modal-window">
+             <div class="flex justify-end p-8"><button onclick="closeModal()" class="w-14 h-14 rounded-full bg-slate-50 text-slate-400">×</button></div>
+             <div class="modal-body" id="modal-target"></div>
+        </div>
+    </div>
+
+    <!-- DATA SOURCES -->
+    <div id="modal-sources">
+        <div id="m-gobernanza">
+            <div class="stagger-in">
+                <span class="badge bg-orange-600 text-white mb-6">Gobernanza Técnica</span>
+                <h2 class="text-5xl font-black text-blue-950 mb-8 leading-tight">La Propiedad Digital Institucional</h2>
+                <div class="space-y-6 text-xl text-slate-600 font-light leading-relaxed">
+                    <p>La gobernanza técnica en el marco **CulTKurIA** significa que las herramientas creadas por los docentes dejan de ser "experimentos aislados" para convertirse en **Activos Digitales Formales** del colegio.</p>
+                    <p>Esto implica: definir quién tiene acceso a las llaves maestras, cómo se aseguran los datos de los estudiantes y cómo se garantiza que, si un docente se retira, la inteligencia que construyó permanezca como patrimonio de la comunidad educativa.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n2m1">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient">Anatomía (Deep Dive)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>Pasamos de un archivo monolítico a una <strong>Estructura Progresiva</strong>:</p>
+                    <div class="grid gap-4">
+                        <div class="p-6 bg-slate-50 rounded-2xl"><strong>HTML:</strong> La estructura rígida y semántica.</div>
+                        <div class="p-6 bg-slate-50 rounded-2xl"><strong>CSS:</strong> La identidad TK aplicada mediante variables.</div>
+                        <div class="p-6 bg-slate-50 rounded-2xl"><strong>JS:</strong> La lógica agéntica modularizada.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n2m2">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient">Cerebro (AI Studio)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>Configuramos el modelo <strong>Gemini 1.5 Pro/Flash</strong> con parámetros específicos de temperatura y top-p para asegurar estabilidad.</p>
+                    <div class="p-8 border-l-4 border-orange-500 bg-orange-50/30">
+                        <h4 class="font-bold text-orange-900 mb-2">System Instructions:</h4>
+                        <p class="text-sm">"Eres un tutor institucional del Colegio XYZ, hablas con un tono empático, riguroso y sigues estrictamente el currículo de Nivel III."</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n2m3">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient">Versión (GitHub)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>El repositorio institucional no es solo un disco duro; es un **Diario de Innovación**. Aprendemos técnicas de control de versiones:</p>
+                    <ul class="list-disc pl-8 space-y-4">
+                        <li><strong>Commits con Sentido:</strong> Documentar por qué se cambió una lógica pedagógica.</li>
+                        <li><strong>Repositorios Privados:</strong> Protección de la metodología propia de Tecnikids.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n2m4">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient">Despegue (Cloud)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>Publicación automática mediante <strong>Continuous Deployment</strong>. Al subir cambios a GitHub, la herramienta se actualiza sola para todos los usuarios.</p>
+                    <p>Implementamos seguridad <strong>Environment Variables</strong>: Las llaves API nunca tocan la web, residen en el servidor seguro de Vercel.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const progressBar = document.getElementById('progressBar');
+            const modalRoot = document.getElementById('modal-root');
+            const modalTarget = document.getElementById('modal-target');
+
+            function updateProgress() {
+                if(progressBar) progressBar.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+            }
+
+            window.goToSlide = function(index) {
+                if(index < 0 || index >= slides.length) return;
+                slides.forEach((s, i) => {
+                    s.classList.remove('active', 'prev');
+                    if(i === currentSlide) s.classList.add('prev');
+                    if(i === index) s.classList.add('active');
+                });
+                currentSlide = index;
+                updateProgress();
+            }
+
+            window.nextSlide = function() { window.goToSlide(currentSlide + 1); }
+            window.prevSlide = function() { window.goToSlide(currentSlide - 1); }
+
+            window.openModal = function(id) {
+                const source = document.getElementById(`m-${id}`);
+                if(!source) return;
+                modalTarget.innerHTML = source.innerHTML;
+                modalRoot.style.display = 'flex';
+                setTimeout(() => { modalRoot.classList.add('active', 'visible'); }, 10);
+            }
+
+            window.closeModal = function() {
+                modalRoot.classList.remove('visible');
+                setTimeout(() => {
+                    modalRoot.classList.remove('active');
+                    modalRoot.style.display = 'none';
+                    modalTarget.innerHTML = "";
+                }, 400);
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if(modalRoot.classList.contains('active')) {
+                    if(e.key === 'Escape') window.closeModal();
+                    return;
+                }
+                if(e.key === 'ArrowRight' || e.key === ' ') window.nextSlide();
+                if(e.key === 'ArrowLeft') window.prevSlide();
+            });
+
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

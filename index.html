@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CulTKurIA | Tablero de Recursos 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --tk-blue: #1a4a9a; --tk-orange: #ea5b0c; }
+        body { font-family: 'Poppins', sans-serif; background-color: #ffffff; color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; }
+        .text-gradient { background: linear-gradient(90deg, var(--tk-blue), var(--tk-orange)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-resource { transition: 0.4s cubic-bezier(0.19, 1, 0.22, 1); border: 1px solid #f1f5f9; position: relative; overflow: hidden; }
+        .card-resource:hover { transform: translateY(-10px); border-color: var(--tk-blue); box-shadow: 0 40px 80px rgba(0,0,0,0.05); }
+        .card-resource::before { content: ''; position: absolute; top:0; left:0; width:4px; height:100%; background: var(--tk-blue); opacity: 0; transition: 0.3s; }
+        .card-resource:hover::before { opacity: 1; }
+    </style>
+</head>
+<body class="p-8 lg:p-20">
+    <header class="max-w-6xl mx-auto w-full mb-20 text-center">
+        <span class="px-6 py-2 rounded-full bg-blue-50 text-blue-600 text-xs font-black uppercase tracking-widest mb-6 inline-block">Ecosistema Educativo</span>
+        <h1 class="text-5xl lg:text-7xl font-black text-blue-950 tracking-tighter mb-6">CulTKurIA <span class="text-gradient">Resources</span></h1>
+        <p class="text-xl text-slate-400 font-light max-w-2xl mx-auto leading-relaxed">
+            Index centralizado de las presentaciones interactivas del Taller **"De Idea a Herramienta"**.
+        </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto w-full grid md:grid-cols-2 gap-8 flex-1">
+        <!-- Main Presentation -->
+        <a href="Presentacion_CulTKurIA_Pro_2026.html" class="card-resource bg-slate-50 rounded-[40px] p-12 flex flex-col justify-between group md:col-span-2">
+            <div>
+                <span class="text-blue-600 font-black text-xs uppercase tracking-widest mb-4 block">Master Presentation</span>
+                <h2 class="text-4xl font-black text-blue-950 mb-4 group-hover:text-blue-600 transition-colors tracking-tighter">CulTKurIA Pro 2026: Ecosistema Total</h2>
+                <p class="text-slate-500 max-w-xl">La visión completa del proyecto: desde el liderazgo estratégico hasta la soberanía digital del centro.</p>
+            </div>
+            <div class="mt-12 flex items-center gap-2 font-bold text-blue-900 group-hover:translate-x-2 transition-transform">Abrir Presentación ➔</div>
+        </a>
+
+        <!-- Nivel 1 -->
+        <a href="Presentacion_Nivel_1_Prototipado.html" class="card-resource bg-white rounded-[40px] p-10 flex flex-col justify-between group">
+            <div>
+                <span class="text-orange-600 font-black text-xs uppercase tracking-widest mb-4 block">Módulo I</span>
+                <h3 class="text-2xl font-black text-blue-950 mb-3 tracking-tighter">Nivel 1: Prototipado & Vibe Coding</h3>
+                <p class="text-sm text-slate-400">De la idea pedagógica al concepto funcional sin código.</p>
+            </div>
+            <div class="mt-8 text-blue-900 font-bold group-hover:translate-x-1 transition-transform">➔</div>
+        </a>
+
+        <!-- Nivel 2 -->
+        <a href="Presentacion_Nivel_2_Estructura.html" class="card-resource bg-white rounded-[40px] p-10 flex flex-col justify-between group">
+            <div>
+                <span class="text-orange-600 font-black text-xs uppercase tracking-widest mb-4 block">Módulo II</span>
+                <h3 class="text-2xl font-black text-blue-950 mb-3 tracking-tighter">Nivel 2: Estructura, APIs & Cloud</h3>
+                <p class="text-sm text-slate-400">Gobernanza técnica, versionado GitHub y despliegue estable.</p>
+            </div>
+            <div class="mt-8 text-blue-900 font-bold group-hover:translate-x-1 transition-transform">➔</div>
+        </a>
+
+        <!-- Nivel 3 -->
+        <a href="Presentacion_Nivel_3_Soberania.html" class="card-resource bg-white rounded-[40px] p-10 flex flex-col justify-between group md:col-span-2">
+            <div>
+                <span class="text-orange-600 font-black text-xs uppercase tracking-widest mb-4 block">Módulo III</span>
+                <h3 class="text-2xl font-black text-blue-950 mb-3 tracking-tighter">Nivel 3: Soberanía & Desarrollo Agéntico</h3>
+                <p class="text-sm text-slate-400">Control absoluto: Antigravity IDE y servidores privados para datos institucionales.</p>
+            </div>
+            <div class="mt-8 text-blue-900 font-bold group-hover:translate-x-1 transition-transform">➔</div>
+        </a>
+    </main>
+
+    <footer class="max-w-6xl mx-auto w-full py-12 border-t border-slate-100 flex justify-between items-center mt-20">
+        <p class="text-xs text-slate-400 font-medium tracking-widest uppercase">Tecnikids 2026 © CulTKurIA Ecosystem</p>
+        <div class="flex gap-4">
+            <span class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-400">TK</span>
+        </div>
+    </footer>
+</body>
+</html>

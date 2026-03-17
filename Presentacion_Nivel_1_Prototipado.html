@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CulTKurIA | Nivel 1: Prototipado & Vibe Coding Deep-Dive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --tk-blue: #1a4a9a;
+            --tk-orange: #ea5b0c;
+            --bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * { margin:0; padding:0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #slides-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s ease;
+            transform: translateY(100%);
+            z-index: 10;
+            padding: 2rem;
+            background: white;
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .slide.prev { transform: translateY(-100%); }
+
+        .content-wrap {
+            width: 100%;
+            max-width: 1400px;
+            max-height: 90vh;
+            margin: auto;
+            overflow-y: auto;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Navigation */
+        .controls {
+            position: fixed; bottom: 2rem; right: 2rem;
+            display: flex; gap: 1rem; z-index: 1000;
+        }
+        
+        .btn-nav {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: white; border: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .btn-nav:hover { background: #f8fafc; border-color: var(--tk-blue); color: var(--tk-blue); transform: scale(1.1); }
+
+        .progress-bar {
+            position: fixed; bottom: 0; left: 0; height: 4px;
+            background: var(--tk-blue); width: 0%; transition: width 0.3s ease;
+            z-index: 1001;
+        }
+
+        /* Modal System */
+        #modal-root {
+            position: fixed; inset: 0;
+            z-index: 9999;
+            display: none;
+            justify-content: center; align-items: center;
+        }
+        
+        #modal-root.active { display: flex; }
+
+        #modal-overlay {
+            position: absolute; inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            -webkit-backdrop-filter: blur(12px); 
+            backdrop-filter: blur(12px);
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+
+        #modal-window {
+            position: relative;
+            background: white;
+            width: 90%; max-width: 1100px; height: 85vh;
+            border-radius: 40px;
+            box-shadow: 0 40px 120px rgba(0,0,0,0.2);
+            transform: translateY(40px);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        #modal-root.visible #modal-overlay { opacity: 1; }
+        #modal-root.visible #modal-window { transform: translateY(0); opacity: 1; }
+
+        .modal-body {
+            padding: 4.5rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .stagger-in > * { opacity: 0; transform: translateY(30px); transition: 0.6s cubic-bezier(0.19, 1, 0.22, 1); }
+        #modal-root.visible .stagger-in > * { opacity: 1; transform: translateY(0); }
+
+        /* Graphics & UI */
+        .card-pro {
+            background: #fdfdfe; border: 1px solid #f1f5f9;
+            border-radius: 32px; padding: 2rem; transition: 0.4s ease;
+        }
+        .card-pro:hover { transform: translateY(-5px); border-color: var(--tk-blue); box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+
+        .badge {
+            padding: 0.6rem 1.4rem; border-radius: 100px; font-size: 0.7rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .text-gradient { 
+            background: linear-gradient(90deg, var(--tk-blue), var(--tk-orange)); 
+            -webkit-background-clip: text; 
+            background-clip: text;
+            -webkit-text-fill-color: transparent; 
+        }
+
+        #modal-sources { display: none; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="slides-container">
+        <!-- Slide 1: Welcome -->
+        <section class="slide active">
+            <div class="content-wrap text-center">
+                <span class="badge bg-blue-50 text-blue-600 mb-8 inline-block">CulTKurIA Nivel 1: Master Edition</span>
+                <h1 class="text-6xl lg:text-9xl font-black text-blue-950 tracking-tighter leading-[0.85] mb-12">
+                    Prototipado <br><span class="text-gradient">& Vibe Coding</span>
+                </h1>
+                <p class="text-xl lg:text-3xl text-slate-400 font-light max-w-4xl mx-auto mb-16 leading-relaxed">
+                    Transformando la <strong>intención pedagógica</strong> en activos digitales funcionales sin escribir una sola línea de código.
+                </p>
+                <div class="flex gap-6">
+                    <button onclick="nextSlide()" class="bg-blue-600 text-white px-12 py-5 rounded-full font-bold shadow-xl shadow-blue-200 hover:scale-105 transition-transform">
+                        Iniciar Guía
+                    </button>
+                    <button onclick="openModal('vision')" class="border-2 border-slate-200 text-slate-600 px-12 py-5 rounded-full font-bold hover:bg-slate-50 transition-colors">
+                        Marco Teórico
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: El Socio de Diseño (HCIA) -->
+        <section class="slide">
+            <div class="content-wrap grid lg:grid-cols-2 gap-20 items-center">
+                <div class="bg-blue-950 rounded-[64px] p-16 text-white relative overflow-hidden">
+                    <div class="absolute -top-20 -right-20 w-64 h-64 bg-blue-600 rounded-full blur-[100px] opacity-40"></div>
+                    <h3 class="text-xs font-black uppercase tracking-[0.2em] text-blue-400 mb-6">Pilar Metodológico</h3>
+                    <h2 class="text-5xl font-black mb-10 leading-tight tracking-tighter">La IA como <br>Socio de Diseño</h2>
+                    <ul class="space-y-6 text-blue-200">
+                        <li class="flex gap-4 items-start">
+                            <span class="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center shrink-0 font-bold">1</span>
+                            <p><strong>Intención Humana:</strong> El docente define el qué y el por qué.</p>
+                        </li>
+                        <li class="flex gap-4 items-start">
+                            <span class="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center shrink-0 font-bold">2</span>
+                            <p><strong>Cerebro Ampliado:</strong> La IA propone estructuras y contenido bruto.</p>
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-8 leading-none">Human-Centered AI (HCIA)</h2>
+                    <p class="text-xl text-slate-500 font-light leading-relaxed mb-10">
+                        En CulTKurIA no buscamos "usar" la IA, buscamos una <strong>simbiósis</strong> donde la tecnología amplifica la creatividad docente sin reemplazar su criterio pedagógico.
+                    </p>
+                    <button onclick="openModal('hcia')" class="text-blue-600 font-bold flex items-center gap-2 hover:underline">
+                        Profundizar en HCIA →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: El Ciclo Vibe (Graphic) -->
+        <section class="slide">
+            <div class="content-wrap w-full">
+                <div class="text-center mb-16">
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-4">El Ciclo Vibe Coding</h2>
+                    <p class="text-slate-400">Del pensamiento abstracto a la herramienta situada en 4 pasos.</p>
+                </div>
+                <div class="bg-slate-50 rounded-[48px] p-12 w-full max-w-5xl border border-slate-100 shadow-inner">
+                    <svg viewBox="0 0 800 200" class="w-full">
+                        <defs>
+                            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="#e2e8f0" />
+                            </marker>
+                        </defs>
+                        <!-- Steps -->
+                        <g transform="translate(50,100)">
+                            <circle r="40" fill="#1a4a9a" />
+                            <text y="70" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 uppercase tracking-widest">Idea</text>
+                            <text text-anchor="middle" y="5" fill="white" class="font-black text-xl">💡</text>
+                        </g>
+                        <line x1="100" y1="100" x2="200" y2="100" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arrow)" />
+                        
+                        <g transform="translate(250,100)">
+                            <circle r="40" fill="#ea5b0c" />
+                            <text y="70" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 uppercase tracking-widest">Semilla</text>
+                            <text text-anchor="middle" y="5" fill="white" class="font-black text-xl">🌱</text>
+                        </g>
+                        <line x1="300" y1="100" x2="400" y2="100" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <g transform="translate(450,100)">
+                            <circle r="40" fill="#1a4a9a" />
+                            <text y="70" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 uppercase tracking-widest">Construcción</text>
+                            <text text-anchor="middle" y="5" fill="white" class="font-black text-xl">⚒️</text>
+                        </g>
+                        <line x1="500" y1="100" x2="600" y2="100" stroke="#e2e8f0" stroke-width="2" marker-end="url(#arrow)" />
+
+                        <g transform="translate(650,100)">
+                            <circle r="40" fill="#ea5b0c" />
+                            <text y="70" text-anchor="middle" class="text-[12px] font-bold fill-slate-400 uppercase tracking-widest">App</text>
+                            <text text-anchor="middle" y="5" fill="white" class="font-black text-xl">📱</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Momentos Detallados -->
+        <section class="slide">
+            <div class="content-wrap">
+                <h2 class="text-4xl font-black text-blue-950 mb-12 uppercase tracking-tighter">Cronograma de la Forja</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                    <div class="card-pro bg-blue-50/20 cursor-pointer group" onclick="openModal('m1')">
+                        <span class="text-xs font-black text-blue-600 block mb-4">20 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Inspiración</h4>
+                        <p class="text-slate-500 text-sm mb-6">Exploración de Casos de Éxito en el App Portal.</p>
+                        <span class="text-[10px] font-black uppercase text-blue-600 group-hover:underline">Leer Detalles →</span>
+                    </div>
+                    <div class="card-pro bg-orange-50/20 cursor-pointer group" onclick="openModal('m2')">
+                        <span class="text-xs font-black text-orange-600 block mb-4">25 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Semilla</h4>
+                        <p class="text-slate-500 text-sm mb-6">Curaduría institucional con NotebookLM.</p>
+                        <span class="text-[10px] font-black uppercase text-orange-600 group-hover:underline">Leer Detalles →</span>
+                    </div>
+                    <div class="card-pro bg-blue-50/20 cursor-pointer group" onclick="openModal('m3')">
+                        <span class="text-xs font-black text-blue-600 block mb-4">20 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Boceto</h4>
+                        <p class="text-slate-500 text-sm mb-6">Ingeniería de Prompts y la Guía Creadora.</p>
+                        <span class="text-[10px] font-black uppercase text-blue-600 group-hover:underline">Leer Detalles →</span>
+                    </div>
+                    <div class="card-pro bg-orange-50/20 cursor-pointer group" onclick="openModal('m4')">
+                        <span class="text-xs font-black text-orange-600 block mb-4">35 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Construcción</h4>
+                        <p class="text-slate-500 text-sm mb-6">Transformación Vibe en Gemini Canvas.</p>
+                        <span class="text-[10px] font-black uppercase text-orange-600 group-hover:underline">Leer Detalles →</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: The Outcomes -->
+        <section class="slide">
+            <div class="content-wrap text-center">
+                <span class="badge bg-slate-900 text-white mb-8 inline-block">Perfil de Salida</span>
+                <h2 class="text-6xl font-black text-blue-950 tracking-tighter mb-12 leading-none">El Diseñador de <br>Prototipos Educativos</h2>
+                <div class="grid md:grid-cols-2 gap-12 text-left max-w-4xl mx-auto">
+                    <div class="p-10 border-l-4 border-blue-600 bg-slate-50 rounded-r-3xl">
+                        <h4 class="font-black text-blue-900 mb-4">Validación Ágil</h4>
+                        <p class="text-slate-500 leading-relaxed">Capaz de pasar de una queja o necesidad en el aula a una herramienta interactiva funcional en menos de una jornada.</p>
+                    </div>
+                    <div class="p-10 border-l-4 border-orange-500 bg-slate-50 rounded-r-3xl">
+                        <h4 class="font-black text-orange-600 mb-4">Independencia</h4>
+                        <p class="text-slate-500 leading-relaxed">No depende de programadores externos para crear simuladores, guías interactivas o juegos situados.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="controls">
+        <button class="btn-nav" onclick="prevSlide()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="btn-nav" onclick="nextSlide()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Modal Engine -->
+    <div id="modal-root">
+        <div id="modal-overlay" onclick="closeModal()"></div>
+        <div id="modal-window">
+             <div class="flex justify-end p-8"><button onclick="closeModal()" class="w-14 h-14 rounded-full bg-slate-50 text-slate-400">×</button></div>
+             <div class="modal-body" id="modal-target"></div>
+        </div>
+    </div>
+
+    <!-- DATA SOURCES -->
+    <div id="modal-sources">
+        <div id="m-vision">
+            <div class="stagger-in">
+                <span class="badge bg-blue-600 text-white mb-6">Visión Nivel 1</span>
+                <h2 class="text-5xl font-black text-blue-950 mb-8 leading-tight">Socio de Diseño & Sensibilización</h2>
+                <div class="space-y-6 text-xl text-slate-600 font-light leading-relaxed">
+                    <p>Este nivel no trata sobre aprender a programar; trata sobre aprender a **pensar** en términos de soluciones digitales aprovechando la capacidad de razonamiento de los LLMs (Large Language Models).</p>
+                    <p>El docente se posiciona como el <strong>Arquitecto de la Intención</strong>, mientras que la IA actúa como el <strong>Constructor Veloz</strong>. Esta simbiósis permite democratizar la creación de tecnología educativa, asegurando que cada herramienta guarde el ADN pedagógico de la institución.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-hcia">
+            <div class="stagger-in text-center max-w-3xl mx-auto">
+                <h2 class="text-5xl font-black text-blue-950 mb-10">Inteligencia Artificial Centrada en el Humano</h2>
+                <div class="grid gap-8 text-left text-lg text-slate-600">
+                    <div class="p-10 bg-blue-50 rounded-[40px] border border-blue-100">
+                        <h4 class="font-black text-blue-900 mb-4 uppercase text-xs tracking-widest">Aumentativo vs Sustitutivo</h4>
+                        <p>En el marco CulTKurIA, la IA nunca toma decisiones pedagógicas finales. Su función es ofrecer alternativas, refinar redacciones y generar marcos de interacción basados exclusivamente en el contexto que el docente le provee.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-m1">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 tracking-tighter uppercase leading-none text-gradient">Momento 1: Inspiración</h2>
+                <div class="space-y-6 text-slate-500">
+                    <p>Comenzamos explorando los límites de lo posible. El <strong>App Portal</strong> de CulTKurIA sirve como un museo interactivo donde los docentes experimentan con herramientas creadas por sus propios pares.</p>
+                    <div class="p-8 bg-slate-50 rounded-3xl border border-slate-100">
+                        <h5 class="font-bold text-blue-950 mb-2">Actividad Clave:</h5>
+                        <p class="text-sm italic">"Reverse Engineering Mental": Descomponer una app funcional en sus necesidades pedagógicas de origen.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-m2">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 tracking-tighter uppercase leading-none text-gradient">Momento 2: Semilla (Curaduría)</h2>
+                <div class="space-y-6 text-slate-500">
+                    <p>La IA es tan buena como los datos con los que trabaja. Usamos <strong>NotebookLM</strong> como un bunker de conocimiento institucional.</p>
+                    <ul class="list-disc pl-6 space-y-3">
+                        <li>Carga de materiales oficiales del colegio (PEI, programas, guías).</li>
+                        <li>Extracción de conceptos clave sin alucinaciones.</li>
+                        <li>Creación de un "Contexto Sagrado" para la aplicación.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-m3">
+             <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 tracking-tighter uppercase leading-none text-gradient">Momento 3: Boceto (Ingeniería)</h2>
+                <div class="space-y-6 text-slate-500">
+                    <p>El diseño de instrucciones (Prompts) se realiza bajo la <strong>Guía del Docente Creador</strong>. No pedimos cosas a la ligera; diseñamos arquitecturas de conversación.</p>
+                    <div class="p-8 bg-blue-950 text-white rounded-3xl shadow-xl">
+                        <h5 class="text-blue-400 font-bold mb-4 uppercase text-xs tracking-widest">El Framework CulTKurIA:</h5>
+                        <p class="font-mono text-sm leading-relaxed">[Contexto] + [Rol Pedagógico] + [Lógica de Interacción] + [Estilo Visual]</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-m4">
+             <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 tracking-tighter uppercase leading-none text-gradient">Momento 4: La Construcción</h2>
+                <div class="space-y-6 text-slate-500">
+                    <p>El clímax del taller. En <strong>Gemini Canvas</strong>, el docente utiliza el "Vibe Coding": interactúa con el código mediante lenguaje natural para pulir la interfaz y la funcionalidad.</p>
+                    <p class="font-bold text-blue-900 italic">"Haz los botones de los valores de color naranja institucional y añade una sección de feedback al final."</p>
+                    <p>Esta interacción directa sin barreras técnicas es la que materializa la visión del docente en segundos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const progressBar = document.getElementById('progressBar');
+            const modalRoot = document.getElementById('modal-root');
+            const modalTarget = document.getElementById('modal-target');
+
+            function updateProgress() {
+                if(progressBar) progressBar.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+            }
+
+            window.goToSlide = function(index) {
+                if(index < 0 || index >= slides.length) return;
+                slides.forEach((s, i) => {
+                    s.classList.remove('active', 'prev');
+                    if(i === currentSlide) s.classList.add('prev');
+                    if(i === index) s.classList.add('active');
+                });
+                currentSlide = index;
+                updateProgress();
+            }
+
+            window.nextSlide = function() { window.goToSlide(currentSlide + 1); }
+            window.prevSlide = function() { window.goToSlide(currentSlide - 1); }
+
+            window.openModal = function(id) {
+                const source = document.getElementById(`m-${id}`);
+                if(!source) return;
+                modalTarget.innerHTML = source.innerHTML;
+                modalRoot.style.display = 'flex';
+                setTimeout(() => { modalRoot.classList.add('active', 'visible'); }, 10);
+            }
+
+            window.closeModal = function() {
+                modalRoot.classList.remove('visible');
+                setTimeout(() => {
+                    modalRoot.classList.remove('active');
+                    modalRoot.style.display = 'none';
+                    modalTarget.innerHTML = "";
+                }, 400);
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if(modalRoot.classList.contains('active')) {
+                    if(e.key === 'Escape') window.closeModal();
+                    return;
+                }
+                if(e.key === 'ArrowRight' || e.key === ' ') window.nextSlide();
+                if(e.key === 'ArrowLeft') window.prevSlide();
+            });
+
+            updateProgress();
+        });
+    </script>
+</body>
+</html>

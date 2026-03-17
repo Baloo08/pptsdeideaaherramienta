@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CulTKurIA | Nivel 3: Soberanía & Antigravity Deep-Dive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root { --tk-blue: #1a4a9a; --tk-orange: #ea5b0c; --bg: #ffffff; --text-main: #0f172a; }
+        * { margin:0; padding:0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text-main); overflow: hidden; height: 100vh; }
+        #slides-container { height: 100vh; width: 100vw; position: relative; overflow: hidden; }
+        .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.5s ease; transform: translateY(100%); z-index: 10; padding: 2rem; background: white; }
+        .slide.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .slide.prev { transform: translateY(-100%); }
+        .content-wrap { width: 100%; max-width: 1400px; max-height: 90vh; margin: auto; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .controls { position: fixed; bottom: 2rem; right: 2rem; display: flex; gap: 1rem; z-index: 1000; }
+        .btn-nav { width: 50px; height: 50px; border-radius: 50%; background: white; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .btn-nav:hover { transform: scale(1.1); border-color: var(--tk-blue); color: var(--tk-blue); }
+        .progress-bar { position: fixed; bottom: 0; left: 0; height: 4px; background: var(--tk-blue); width: 0%; transition: width 0.3s ease; z-index: 1001; }
+        #modal-root { position: fixed; inset: 0; z-index: 9999; display: none; justify-content: center; align-items: center; }
+        #modal-root.active { display: flex; }
+        #modal-overlay { position: absolute; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(15px); opacity: 0; transition: 0.4s; }
+        #modal-window { position: relative; background: white; width: 90%; max-width: 1200px; height: 85vh; border-radius: 50px; transform: translateY(40px); opacity: 0; transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); overflow: hidden; display: flex; flex-direction: column; }
+        #modal-root.visible #modal-overlay { opacity: 1; }
+        #modal-root.visible #modal-window { transform: translateY(0); opacity: 1; }
+        .modal-body { padding: 5rem; overflow-y: auto; flex: 1; }
+        .stagger-in > * { opacity: 0; transform: translateY(20px); transition: 0.5s cubic-bezier(0.19, 1, 0.22, 1); }
+        #modal-root.visible .stagger-in > * { opacity: 1; transform: translateY(0); }
+        .badge { padding: 0.6rem 1.4rem; border-radius: 100px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; }
+        .text-gradient { background: linear-gradient(90deg, var(--tk-blue), var(--tk-orange)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .card-pro { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 40px; padding: 2.5rem; transition: 0.4s ease; }
+        .card-pro:hover { transform: translateY(-8px); border-color: var(--tk-blue); background: white; box-shadow: 0 30px 60px rgba(0,0,0,0.05); }
+        #modal-sources { display: none; }
+    </style>
+</head>
+<body>
+    <div id="slides-container">
+        <!-- Slide 1 -->
+        <section class="slide active">
+            <div class="content-wrap text-center">
+                <span class="badge bg-blue-950 text-white mb-8 inline-block animate-pulse">Nivel 3: Soberanía Full-Stack</span>
+                <h1 class="text-6xl lg:text-9xl font-black text-blue-950 tracking-tighter leading-[0.85] mb-12">
+                    Soberanía <br><span class="text-gradient">& Antigravity</span>
+                </h1>
+                <p class="text-xl lg:text-3xl text-slate-400 font-light max-w-4xl mx-auto mb-16 leading-tight">
+                   El docente como <strong>Arquitecto de Infraestructura Privada</strong>. Independencia total, custodia absoluta de datos.
+                </p>
+                <div class="flex gap-6">
+                    <button onclick="nextSlide()" class="bg-blue-950 text-white px-12 py-5 rounded-full font-bold shadow-2xl hover:scale-105 transition-transform">
+                        Iniciar Despliegue
+                    </button>
+                    <button onclick="openModal('mastery')" class="border-2 border-slate-200 text-slate-600 px-12 py-5 rounded-full font-bold hover:bg-slate-50 transition-colors">
+                        Visió Soberana
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 2: Antigravity IDE (Graphic) -->
+        <section class="slide">
+            <div class="content-wrap grid lg:grid-cols-2 gap-20 items-center">
+                <div class="relative">
+                    <div class="bg-slate-900 rounded-[48px] p-4 shadow-2xl border-8 border-slate-800">
+                        <div class="bg-slate-800 h-8 rounded-t-3xl flex items-center gap-2 px-6">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-[10px] text-slate-500 ml-4 font-mono">antigravity --orchestrate</span>
+                        </div>
+                        <div class="p-10 font-mono text-sm">
+                            <div class="text-blue-400 mb-2">>> Analizando estructura del proyecto...</div>
+                            <div class="text-green-400 mb-2">>> Agente Antigravity activado.</div>
+                            <div class="text-slate-300 mb-2">>> Creando base de datos privada en VPS corporativo.</div>
+                            <div class="text-orange-400 mb-2">>> Aplicando parches de seguridad institucionales.</div>
+                            <div class="animate-pulse text-white mt-8 px-4 py-2 border border-white/20 inline-block rounded">_</div>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-blue-600 rounded-full blur-[80px] opacity-30"></div>
+                </div>
+                <div>
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-8 leading-none">Antigravity: El Editor Agéntico</h2>
+                    <p class="text-xl text-slate-500 font-light leading-relaxed mb-10">
+                        No es solo un editor de código; es un <strong>orquestador multi-archivo</strong>. En el Nivel 3, el docente conversa con Antigravity para construir ecosistemas de software, no solo scripts aislados.
+                    </p>
+                    <div class="flex gap-4">
+                        <span class="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg text-xs font-bold uppercase">VS Code Native</span>
+                        <span class="bg-orange-50 text-orange-600 px-4 py-2 rounded-lg text-xs font-bold uppercase">Sovereign First</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 3: El Sovereign Stack (Graphic) -->
+        <section class="slide">
+            <div class="content-wrap w-full">
+                <div class="text-center mb-16">
+                    <h2 class="text-5xl font-black text-blue-950 tracking-tighter mb-4">El Stack Soberano</h2>
+                    <p class="text-slate-400">Eliminando la dependencia de nubes externas terceras.</p>
+                </div>
+                <div class="bg-slate-900 rounded-[64px] p-20 w-full max-w-6xl border border-white/10 relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-950/20 to-transparent"></div>
+                    <svg viewBox="0 0 900 300" class="w-full relative z-10">
+                         <!-- Layers -->
+                         <g transform="translate(50, 50)">
+                            <rect width="200" height="200" rx="30" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" />
+                            <text x="100" y="80" text-anchor="middle" class="text-2xl font-black fill-white">LOCAL</text>
+                            <text x="100" y="120" text-anchor="middle" class="text-[10px] fill-blue-400 uppercase tracking-widest">Antigravity IDE</text>
+                            <text x="100" y="150" text-anchor="middle" class="text-[9px] fill-slate-500 italic">Construcción</text>
+                         </g>
+
+                         <path d="M 270 150 L 330 150" stroke="rgba(255,255,255,0.1)" stroke-width="2" marker-end="url(#arrow-white)" />
+
+                         <g transform="translate(350, 50)">
+                            <rect width="200" height="200" rx="30" fill="#1a4a9a" />
+                            <text x="100" y="80" text-anchor="middle" class="text-2xl font-black fill-white uppercase">VPS</text>
+                            <text x="100" y="120" text-anchor="middle" class="text-[10px] fill-blue-200 uppercase tracking-widest">EasyPanel Server</text>
+                            <text x="100" y="150" text-anchor="middle" class="text-[9px] fill-blue-300 italic">Infraestructura</text>
+                         </g>
+
+                         <path d="M 570 150 L 630 150" stroke="rgba(255,255,255,0.1)" stroke-width="2" marker-end="url(#arrow-white)" />
+
+                         <g transform="translate(650, 50)">
+                            <rect width="200" height="200" rx="30" fill="#ea5b0c" />
+                            <text x="100" y="80" text-anchor="middle" class="text-2xl font-black fill-white">CIUDAD</text>
+                            <text x="100" y="120" text-anchor="middle" class="text-[10px] fill-orange-200 uppercase tracking-widest">Dominio Propio</text>
+                            <text x="100" y="150" text-anchor="middle" class="text-[9px] fill-orange-100 italic">Comunidad</text>
+                         </g>
+
+                         <defs>
+                            <marker id="arrow-white" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.2)" />
+                            </marker>
+                         </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 4: Custodia de Datos & Privacidad -->
+        <section class="slide">
+            <div class="content-wrap grid lg:grid-cols-2 gap-20 items-center">
+                <div>
+                    <h2 class="text-6xl font-black text-blue-950 tracking-tighter mb-8 leading-none italic">Custodian <br>of Knowledge</h2>
+                    <p class="text-xl text-slate-500 font-light leading-relaxed mb-10">
+                        El Nivel 3 asegura que la <strong>Inteligencia Colectiva</strong> de la institución no vive en servidores de terceros. Los datos de estudiantes, evaluaciones y feedback docente residen en una instancia privada blindada.
+                    </p>
+                    <div class="space-y-6">
+                        <div class="flex gap-6 items-center p-6 bg-blue-50 rounded-3xl">
+                             <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">✓</div>
+                             <span class="font-bold text-blue-900">Cumplimiento Ético 100%</span>
+                        </div>
+                        <div class="flex gap-6 items-center p-6 bg-orange-50 rounded-3xl">
+                             <div class="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold">✓</div>
+                             <span class="font-bold text-orange-900">Independencia de Costos Cloud</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-pro bg-slate-100 p-16">
+                    <h4 class="font-black text-blue-950 mb-6 uppercase text-xs tracking-widest">Impacto Institucional</h4>
+                    <p class="text-4xl font-extrabold text-blue-900 leading-tight">"El colegio deja de ser un consumidor para ser un Dueño de Tecnología."</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 5: Momentos del Nivel 3 -->
+        <section class="slide">
+             <div class="content-wrap">
+                <h2 class="text-4xl font-black text-blue-950 mb-12 uppercase tracking-tighter">Cronograma de la Soberanía</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 w-full">
+                    <div class="card-pro group cursor-pointer" onclick="openModal('n3m1')">
+                        <span class="text-xs font-black text-blue-600 block mb-4">20 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Entorno</h4>
+                        <p class="text-slate-500 text-sm mb-6">Configuración Pro: VS Code + Antigravity.</p>
+                        <span class="text-[10px] font-black uppercase text-blue-600 group-hover:underline">Deep Dive →</span>
+                    </div>
+                    <div class="card-pro group cursor-pointer" onclick="openModal('n3m2')">
+                        <span class="text-xs font-black text-orange-600 block mb-4">40 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Aumento</h4>
+                        <p class="text-slate-500 text-sm mb-6">Desarrollo Agéntico multi-archivo.</p>
+                        <span class="text-[10px] font-black uppercase text-orange-600 group-hover:underline">Deep Dive →</span>
+                    </div>
+                    <div class="card-pro group cursor-pointer" onclick="openModal('n3m3')">
+                        <span class="text-xs font-black text-blue-600 block mb-4">40 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Soberanía</h4>
+                        <p class="text-slate-500 text-sm mb-6">Despliegue en VPS & Gestión EasyPanel.</p>
+                        <span class="text-[10px] font-black uppercase text-blue-600 group-hover:underline">Deep Dive →</span>
+                    </div>
+                    <div class="card-pro group cursor-pointer" onclick="openModal('n3m4')">
+                        <span class="text-xs font-black text-orange-600 block mb-4">20 MIN</span>
+                        <h4 class="text-2xl font-black text-blue-950 mb-2">Impacto</h4>
+                        <p class="text-slate-500 text-sm mb-6">Publicación en el Core Institucional.</p>
+                        <span class="text-[10px] font-black uppercase text-orange-600 group-hover:underline">Deep Dive →</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- UI Overlay -->
+    <div class="controls">
+        <button class="btn-nav" onclick="prevSlide()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="btn-nav" onclick="nextSlide()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"/></svg></button>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Modal Engine -->
+    <div id="modal-root">
+        <div id="modal-overlay" onclick="closeModal()"></div>
+        <div id="modal-window">
+             <div class="flex justify-end p-8"><button onclick="closeModal()" class="w-14 h-14 rounded-full bg-slate-100 text-slate-400">×</button></div>
+             <div class="modal-body" id="modal-target"></div>
+        </div>
+    </div>
+
+    <!-- DATA SOURCES -->
+    <div id="modal-sources">
+        <div id="m-mastery">
+            <div class="stagger-in">
+                <span class="badge bg-blue-950 text-white mb-6">Visión Nivel 3</span>
+                <h2 class="text-5xl font-black text-blue-950 mb-8 leading-tight">Independencia Tecnológica</h2>
+                <div class="space-y-6 text-xl text-slate-600 font-light leading-relaxed">
+                    <p>El Nivel 3 concluye el ciclo **CulTKurIA** transformando al docente en un gestor de su propia nube. No se trata solo de crear la app, sino de controlar dónde reside.</p>
+                    <p>Al utilizar servidores propios (VPS), el colegio elimina el riesgo de que cambien las políticas de "nubes gratis" o de que los datos de su comunidad sean analizados para fines comerciales. Es el retorno al control absoluto sobre el activo más valioso de la era digital: <strong>La Información Situada</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n3m1">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient leading-none">Entorno (Antigravity Config)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>Preparamos el IDE profesional. A diferencia de las fases anteriores, aquí trabajamos en <strong>Local-First</strong>. Configuramos extensiones críticas y establecemos el canal de comunicación con el agente agéntico.</p>
+                    <p>El docente aprende a leer terminales básicos y a entender cómo Antigravity puede manipular el sistema de archivos para estructurar bases de datos y carpetas complejas.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n3m2">
+            <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient leading-none">Aumento (Agentic Scale)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>El escalado de activos. Dejamos de crear "una sola página" para crear <strong>Ecosistemas de Trabajo</strong>.</p>
+                    <div class="p-8 bg-slate-50 rounded-[40px] border border-slate-100">
+                        <ul class="space-y-4">
+                            <li><strong>Backend Local:</strong> Creación de APIs privadas que solo funcionan dentro del colegio.</li>
+                            <li><strong>Persistencia:</strong> Implementación de bases de datos de estudiantes que no salen del servidor escolar.</li>
+                            <li><strong>Refactorización Agéntica:</strong> El agente optimiza código para rendimiento y seguridad profesional.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n3m3">
+             <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient leading-none">Soberanía (VPS & EasyPanel)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>El despliegue final. Configuramos un servidor privado y usamos <strong>EasyPanel</strong> para gestionar contenedores (Docker).</p>
+                    <p>Este paso es el que da <strong>Soberanía Real</strong>. El docente lanza su aplicación al mundo bajo un dominio institucional (ej. <i>apps.colegio.edu</i>), manteniendo el control total sobre los logs de acceso y la seguridad del servidor.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="m-n3m4">
+             <div class="stagger-in">
+                <h2 class="text-4xl font-black text-blue-950 mb-8 uppercase text-gradient leading-none">Impacto (Biblioteca de Pasos)</h2>
+                <div class="space-y-6 text-slate-600 text-lg">
+                    <p>Publicación final en el <strong>Core CulTKurIA</strong>. El proyecto se documenta para que otros "Líderes Soberanos" puedan replicarlo.</p>
+                    <p>Se cierra el ciclo institucional: el "Hackathon Pedagógico" alimenta la biblioteca de soluciones que todo el centro puede utilizar, validada y custodiada por el equipo de TI y los docentes expertos.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let currentSlide = 0;
+            const slides = document.querySelectorAll('.slide');
+            const progressBar = document.getElementById('progressBar');
+            const modalRoot = document.getElementById('modal-root');
+            const modalTarget = document.getElementById('modal-target');
+
+            function updateProgress() {
+                if(progressBar) progressBar.style.width = ((currentSlide + 1) / slides.length) * 100 + '%';
+            }
+
+            window.goToSlide = function(index) {
+                if(index < 0 || index >= slides.length) return;
+                slides.forEach((s, i) => {
+                    s.classList.remove('active', 'prev');
+                    if(i === currentSlide) s.classList.add('prev');
+                    if(i === index) s.classList.add('active');
+                });
+                currentSlide = index;
+                updateProgress();
+            }
+
+            window.nextSlide = function() { window.goToSlide(currentSlide + 1); }
+            window.prevSlide = function() { window.goToSlide(currentSlide - 1); }
+
+            window.openModal = function(id) {
+                const source = document.getElementById(`m-${id}`);
+                if(!source) return;
+                modalTarget.innerHTML = source.innerHTML;
+                modalRoot.style.display = 'flex';
+                setTimeout(() => { modalRoot.classList.add('active', 'visible'); }, 10);
+            }
+
+            window.closeModal = function() {
+                modalRoot.classList.remove('visible');
+                setTimeout(() => {
+                    modalRoot.classList.remove('active');
+                    modalRoot.style.display = 'none';
+                    modalTarget.innerHTML = "";
+                }, 400);
+            }
+
+            window.addEventListener('keydown', (e) => {
+                if(modalRoot.classList.contains('active')) {
+                    if(e.key === 'Escape') window.closeModal();
+                    return;
+                }
+                if(e.key === 'ArrowRight' || e.key === ' ') window.nextSlide();
+                if(e.key === 'ArrowLeft') window.prevSlide();
+            });
+
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
